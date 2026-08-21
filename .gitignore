@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+
+# Inno Setup Outputs / Binaries
+output/*.exe
+output/_temp_*.iss
+*.tmp
+
+# Configuration
+config.json
+
+# IDE & OS Files
+.vscode/
+.idea/
+.vs/
+*.swp
+*.swo
+Thumbs.db
+Desktop.ini
+.DS_Store

@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inno Setup Script Studio - استوديو إنشاء مثبتات البرامج</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header class="app-header">
+    <div class="brand-section">
+      <div class="brand-logo">
+        <i class="fa-solid fa-box-archive"></i>
+      </div>
+      <div class="brand-title">
+        <h1>Inno Setup Script Studio <span class="badge-ver">v2.0</span></h1>
+      </div>
+    </div>
+
+    <div class="header-center">
+      <div class="compiler-pill" id="compilerStatusPill">
+        <span class="status-dot active" id="isccDot"></span>
+        <span id="isccStatusText">جاري فحص المترجم...</span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn btn-secondary btn-sm" id="btnNewProject" title="مشروع جديد">
+        <i class="fa-solid fa-file-circle-plus"></i> <span class="d-none-sm" data-i18n="new">جديد</span>
+      </button>
+      <button class="btn btn-secondary btn-sm" id="btnOpenProjects" title="المشاريع المحفوظة">
+        <i class="fa-solid fa-folder-open"></i> <span class="d-none-sm" data-i18n="projects">مشاريعي</span>
+      </button>
+      <button class="btn btn-secondary btn-sm" id="btnOpenTemplates" title="قوالب جاهزة">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> <span class="d-none-sm" data-i18n="templates">قوالب</span>
+      </button>
+      <button class="btn btn-secondary btn-sm" id="btnSaveProject" title="حفظ المشروع">
+        <i class="fa-solid fa-floppy-disk"></i> <span class="d-none-sm" data-i18n="save">حفظ</span>
+      </button>
+      <button class="btn btn-secondary btn-sm" id="btnExportIss" title="تصدير ملف .iss">
+        <i class="fa-solid fa-file-export"></i> <span class="d-none-sm" data-i18n="export">تصدير .iss</span>
+      </button>
+      <button class="btn btn-primary btn-sm" id="btnCompile" title="تجميع وبناء المثبت">
+        <i class="fa-solid fa-gears"></i> <span data-i18n="compile">تجميع وبناء (Build)</span>
+      </button>
+      
+      <div style="width: 1px; height: 24px; background: var(--border-color); margin: 0 4px;"></div>
+      
+      <button class="btn btn-secondary btn-icon-only" id="btnToggleLang" title="تبديل اللغة / Switch Language">
+        <i class="fa-solid fa-globe"></i>
+      </button>
+      <button class="btn btn-secondary btn-icon-only" id="btnToggleTheme" title="تبديل المظهر">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+      <button class="btn btn-secondary btn-icon-only" id="btnTogglePreview" title="إظهار/إخفاء لوحة المعاينة">
+        <i class="fa-solid fa-code"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- App Main Layout -->
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar">
+      <div class="nav-group-title" data-i18n="nav_sections">أقسام السكربت والتثبيت</div>
+      <ul class="nav-tabs-list">
+        <li class="nav-item active" data-tab="tab-general">
+          <i class="fa-solid fa-sliders"></i>
+          <span data-i18n="tab_general">الإعدادات العامة [Setup]</span>
+        </li>
+        <li class="nav-item" data-tab="tab-appearance">
+          <i class="fa-solid fa-palette"></i>
+          <span data-i18n="tab_appearance">المظهر والصور والواجهة</span>
+        </li>
+        <li class="nav-item" data-tab="tab-files">
+          <i class="fa-solid fa-folder-tree"></i>
+          <span data-i18n="tab_files">الملفات والمجلدات [Files]</span>
+          <span class="badge-count" id="badgeFilesCount">0</span>
+        </li>
+        <li class="nav-item" data-tab="tab-icons">
+          <i class="fa-solid fa-desktop"></i>
+          <span data-i18n="tab_icons">الأيقونات والاختصارات [Icons]</span>
+          <span class="badge-count" id="badgeIconsCount">2</span>
+        </li>
+        <li class="nav-item" data-tab="tab-tasks-comp">
+          <i class="fa-solid fa-list-check"></i>
+          <span data-i18n="tab_tasks">المهام والمكونات [Tasks]</span>
+        </li>
+        <li class="nav-item" data-tab="tab-registry">
+          <i class="fa-solid fa-database"></i>
+          <span data-i18n="tab_registry">سجل النظام [Registry] & INI</span>
+          <span class="badge-count" id="badgeRegCount">1</span>
+        </li>
+        <li class="nav-item" data-tab="tab-run">
+          <i class="fa-solid fa-play"></i>
+          <span data-i18n="tab_run">التشغيل والمتطلبات [Run]</span>
+        </li>
+        <li class="nav-item" data-tab="tab-languages">
+          <i class="fa-solid fa-language"></i>
+          <span data-i18n="tab_languages">اللغات والرسائل [Languages]</span>
+        </li>
+        <li class="nav-item" data-tab="tab-pascal">
+          <i class="fa-solid fa-code"></i>
+          <span data-i18n="tab_code">كود باسكال المتقدم [Code]</span>
+        </li>
+        <li class="nav-item" data-tab="tab-build">
+          <i class="fa-solid fa-box-open"></i>
+          <span data-i18n="tab_build">البناء وتجربة المثبت [Build]</span>
+        </li>
+      </ul>
+
+      <div class="nav-group-title" data-i18n="quick_tools">أدوات سريعة</div>
+      <ul class="nav-tabs-list" style="padding-bottom: 20px;">
+        <li class="nav-item" id="btnQuickWizard">
+          <i class="fa-solid fa-hat-wizard" style="color: var(--warning);"></i>
+          <span data-i18n="quick_wizard">معالج التثبيت السريع (Wizard)</span>
+        </li>
+        <li class="nav-item" id="btnOpenOutputDir">
+          <i class="fa-solid fa-folder-open" style="color: var(--accent);"></i>
+          <span data-i18n="open_output_folder">فتح مجلد الإخراج</span>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Center Workspace Area -->
+    <main class="app-workspace">
+      
+      <div class="main-content">
+        
+        <!-- TAB 1: GENERAL SETUP -->
+        <div class="tab-panel active" id="tab-general">
+          <div class="section-card">
+            <div class="section-card-header">
+              <div>
+                <div class="section-title"><i class="fa-solid fa-circle-info" style="color:var(--primary);"></i> معلومات التطبيق الأساسية</div>
+                <div class="section-desc">المعلومات التي ستظهر في معالج التثبيت وسجل البرامج المثبتة في ويندوز.</div>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">اسم التطبيق <span class="directive-tag">AppName</span></label>
+                <input type="text" class="form-input" id="inp_appName" value="برنامجي الرائع">
+              </div>
+              <div class="form-group">
+                <label class="form-label">إصدار التطبيق <span class="directive-tag">AppVersion</span></label>
+                <input type="text" class="form-input" id="inp_appVersion" value="1.0.0">
+              </div>
+              <div class="form-group">
+                <label class="form-label">اسم الناشر / المطور <span class="directive-tag">AppPublisher</span></label>
+                <input type="text" class="form-input" id="inp_appPublisher" value="شركتي أو اسم المطور">
+              </div>
+            </div>
+
+            <div class="form-grid" style="margin-top: 16px;">
+              <div class="form-group">
+                <label class="form-label">موقع الناشر <span class="directive-tag">AppPublisherURL</span></label>
+                <input type="url" class="form-input" id="inp_appPublisherURL" value="https://example.com">
+              </div>
+              <div class="form-group">
+                <label class="form-label">رابط الدعم الفني <span class="directive-tag">AppSupportURL</span></label>
+                <input type="url" class="form-input" id="inp_appSupportURL" value="https://example.com/support">
+              </div>
+              <div class="form-group">
+                <label class="form-label">رابط التحديثات <span class="directive-tag">AppUpdatesURL</span></label>
+                <input type="url" class="form-input" id="inp_appUpdatesURL" value="https://example.com/updates">
+              </div>
+            </div>
+
+            <div class="form-grid" style="margin-top: 16px;">
+              <div class="form-group">
+                <label class="form-label">معرّف التطبيق الفريد <span class="directive-tag">AppId</span></label>
+                <div class="input-with-action">
+                  <input type="text" class="form-input" id="inp_appId" value="{{A1B2C3D4-E5F6-4789-ABCD-1234567890AB}}">
+                  <button class="btn btn-secondary btn-sm" id="btnGenGuid" title="توليد GUID جديد"><i class="fa-solid fa-rotate"></i> توليد</button>
+                </div>
+                <div class="form-helper">يمنع تثبيت نسختين مختلفتين في نفس المسار عن طريق الخطأ.</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">حقوق الملكية <span class="directive-tag">AppCopyright</span></label>
+                <input type="text" class="form-input" id="inp_appCopyright" value="Copyright (C) 2026 MyCompany">
+              </div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-card-header">
+              <div>
+                <div class="section-title"><i class="fa-solid fa-folder" style="color:var(--accent);"></i> مسار التثبيت ومجلد البرامج الافتراضي</div>
+                <div class="section-desc">تحديد أين سيتم تثبيت ملفات البرنامج على جهاز العميل.</div>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">مسار التثبيت الافتراضي <span class="directive-tag">DefaultDirName</span></label>
+                <input type="text" class="form-input" id="inp_defaultDirName" value="{autopf}\{#MyAppName}">
+                <div class="form-helper">أمثلة: <code>{autopf}\{#MyAppName}</code> (Program Files تلقائي) أو <code>{userappdata}\{#MyAppName}</code></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">اسم مجلد قائمة ابدأ <span class="directive-tag">DefaultGroupName</span></label>
+                <input type="text" class="form-input" id="inp_defaultGroupName" value="{#MyAppName}">
+              </div>
+            </div>
+
+            <div class="flags-grid" style="margin-top: 16px;">
+              <label class="form-check"><input type="checkbox" id="chk_disableDirPage"> إخفاء صفحة اختيار مجلد التثبيت (DisableDirPage)</label>
+              <label class="form-check"><input type="checkbox" id="chk_disableProgramGroupPage" checked> إخفاء صفحة اختيار مجموعة قائمة ابدأ (DisableProgramGroupPage)</label>
+              <label class="form-check"><input type="checkbox" id="chk_disableWelcomePage"> إخفاء صفحة الترحيب (DisableWelcomePage)</label>
+              <label class="form-check"><input type="checkbox" id="chk_allowNoIcons" checked> السماح بعدم إنشاء اختصارات (AllowNoIcons)</label>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-card-header">
+              <div>
+                <div class="section-title"><i class="fa-solid fa-shield-halved" style="color:var(--info);"></i> الصلاحيات، المعمارية والضغط</div>
+                <div class="section-desc">خيارات الأمان ونظام التشغيل وطريقة ضغط الحزمة.</div>
+              </div>
+            </div>
+
+            <div class="form-grid grid-3">
+              <div class="form-group">
+                <label class="form-label">صلاحيات التثبيت المطلوبة <span class="directive-tag">PrivilegesRequired</span></label>
+                <select class="form-select" id="sel_privilegesRequired">
+                  <option value="admin" selected>مسؤول النظام (Admin - موصى به)</option>
+                  <option value="lowest">المستخدم الحالي فقط (Lowest / Non-Admin)</option>
+                  <option value="admin or lowest">مسؤول أو مستخدم عادي (Admin or Lowest)</option>
+                  <option value="poweruser">مستخدم ذو صلاحيات (PowerUser)</option>
+                  <option value="none">بدون قيود (None)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">المعمارية المدعومة <span class="directive-tag">ArchitecturesAllowed</span></label>
+                <select class="form-select" id="sel_architecturesAllowed">
+                  <option value="x64compatible" selected>x64 و ARM64 (معمارية 64-bit الحديثة)</option>
+                  <option value="x86 x64 x64compatible arm64">شامل لجميع المعماريات (32-bit & 64-bit)</option>
+                  <option value="arm64">ARM64 فقط</option>
+                  <option value="x86">32-bit (x86) فقط</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">طريقة الضغط <span class="directive-tag">Compression</span></label>
+                <select class="form-select" id="sel_compression">
+                  <option value="lzma2/ultra64" selected>LZMA2 Ultra 64-bit (أعلى نسبة ضغط)</option>
+                  <option value="lzma2/max">LZMA2 Max</option>
+                  <option value="lzma2/fast">LZMA2 Fast (بناء سريع)</option>
+                  <option value="lzma">LZMA Standard</option>
+                  <option value="zip">ZIP Standard</option>
+                  <option value="none">بدون ضغط (None)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flags-grid" style="margin-top: 16px;">
+              <label class="form-check"><input type="checkbox" id="chk_solidCompression" checked> تفعيل الضغط المصمت (SolidCompression - تقليل حجم الحزمة)</label>
+              <label class="form-check"><input type="checkbox" id="chk_closeApplications" checked> إغلاق التطبيقات المفتوحة تلقائياً قبل التثبيت (CloseApplications)</label>
+              <label class="form-check"><input type="checkbox" id="chk_restartApplications" checked> إعادة تشغيل التطبيقات بعد التحديث (RestartApplications)</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: APPEARANCE & IMAGES -->
+        <div class="tab-panel" id="tab-appearance">
+          <div class="section-card">
+            <div class="section-card-header">
+              <div>
+                <div class="section-title"><i class="fa-solid fa-paintbrush" style="color:var(--primary);"></i> مظهر المعالج والأيقونات</div>
+                <div class="section-desc">تخصيص أيقونة ملف التثبيت والصور المعروضة أثناء التثبيت.</div>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">أيقونة ملف التثبيت (.ico) <span class="directive-tag">SetupIconFile</span></label>
+                <div class="input-with-action">
+                  <input type="text" class="form-input" id="inp_setupIconFile" placeholder="اختر ملف .ico">
+                  <button class="btn btn-secondary btn-sm btnBrowseFile" data-target="inp_setupIconFile" data-filter="أيقونات (*.ico)|*.ico"><i class="fa-solid fa-arrow-up-right-from-square"></i> استعراض</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">نمط المعالج <span class="directive-tag">WizardStyle</span></label>
+                <select class="form-select" id="sel_wizardStyle">
+                  <option value="modern" selected>عصري وحديث (Modern - Inno Setup 6/7)</option>
+                  <option value="classic">كلاسيكي (Classic)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid" style="margin-top: 16px;">
+              <div class="form-group">
+                <label class="form-label">صورة المعالج الجانبية (.bmp) <span class="directive-tag">WizardImageFile</span></label>
+                <div class="input-with-action">
+                  <input type="text" class="form-input" id="inp_wizardImageFile" placeholder="مقاس 164x314 بكسل تقريباً">
+                  <button class="btn btn-secondary btn-sm btnBrowseFile" data-target="inp_wizardImageFile" data-filter="صور BMP (*.bmp)|*.bmp"><i class="fa-solid fa-arrow-up-right-from-square"></i> استعراض</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">الصورة المصغرة في رأس المعالج (.bmp) <span class="directive-tag">WizardSmallImageFile</span></label>
+                <div class="input-with-action">
+                  <input type="text" class="form-input" id="inp_wizardSmallImageFile" placeholder="مقاس 55x58 بكسل تقريباً">
+                  <button class="btn btn-secondary btn-sm btnBrowseFile" data-target="inp_wizardSmallImageFile" data-filter="صور BMP (*.bmp)|*.bmp"><i class="fa-solid fa-arrow-up-right-from-square"></i> استعراض</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-card-header">
+              <div>
+                <div class="section-title"><i class="fa-solid fa-file-lines" style="color:var(--accent);"></i> ملفات التراخيص والملاحظات والمعلومات</div>
+                <div class="section-desc">عرض نصوص التراخيص، شروط الاستخدام أو ملاحظات الإصدار للمستخدم.</div>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">ملف اتفاقية الترخيص (.txt/.rtf) <span class="directive-tag">LicenseFile</span></label>
+                <div class="input-with-action">
+                  <input type="text" class="form-input" id="inp_licenseFile" placeholder="مسار ملف الترخيص">
+                  <button class="btn btn-secondary btn-sm btnBrowseFile" data-target="inp_licenseFile" data-filter="ملفات النصوص (*.txt;*.rtf)|*.txt;*.rtf"><i class="fa-solid fa-arrow-up-right-from-square"></i> استعراض</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">معلومات قبل التثبيت <span class="directive-tag">InfoBeforeFile</span></label>
+                <div class="input-with-action">
+                  <input type="text" class="form-input" id="inp_infoBeforeFile" placeholder="نص يُعرض قبل بدء التثبيت">
+                  <button class="btn btn-secondary btn-sm btnBrowseFile" data-target="inp_infoBeforeFile" data-filter="ملفات النصوص (*.txt;*.rtf)|*.txt;*.rtf"><i class="fa-solid fa-arrow-up-right-from-square"></i> استعراض</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">معلومات بعد التثبيت <span class="directive-tag">InfoAfterFile</span></label>
+                <div class="input-with-action">
+                  <input type="text" class="form-input" id="inp_infoAfterFile" placeholder="نص يُعرض بعد نجاح التثبيت">
+                  <button class="btn btn-secondary btn-sm btnBrowseFile" data-target="inp_infoAfterFile" data-filter="ملفات النصوص (*.txt;*.rtf)|*.txt;*.rtf"><i class="fa-solid fa-arrow-up-right-from-square"></i> استعراض</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: FILES & FOLDERS -->
+        <div class="tab-panel" id="tab-files">
+          <div class="section-card">
+            <div class="section-card-header">
+              <div>
+                <div class="section-title"><i class="fa-solid fa-star" style="color:var(--warning);"></i> الملف التنفيذي الرئيسي للتطبيق (Main Exe)</div>
+                <div class="section-desc">الملف الأساسي الذي سيتم إنشاء اختصارات له وتشغيله عند اكتمال التثبيت.</div>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">مسار الملف التنفيذي المصدر <span class="directive-tag">Source</span></label>
+                <div class="input-with-action">
+                  <input type="text" class="form-input" id="inp_mainExeSource" placeholder="اختر ملف .exe الرئيسي">
+                  <button class="btn btn-primary btn-sm" id="btnBrowseMainExe"><i class="fa-solid fa-file-arrow-up"></i> اختر الملف الرئيسي</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">اسم الملف في مجلد التثبيت <span class="directive-tag">#define MyAppExeName</span></label>
+                <input type="text" class="form-input" id="inp_mainExeName" value="MyProgram.exe">
+              </div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-card-header">
+              <div>
+                <div class="section-title"><i class="fa-solid fa-layer-group" style="color:var(--primary);"></i> ملفات ومجلدات البرنامج الإضافية [Files]</div>
+                <div class="section-desc">إضافة مكتبات DLL، قواعد البيانات، الخطوط، الأصول، أو مجلدات كاملة.</div>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-secondary btn-sm" id="btnAddSingleFile"><i class="fa-solid fa-file-plus"></i> إضافة ملف</button>
+                <button class="btn btn-primary btn-sm" id="btnAddFolderRecursive"><i class="fa-solid fa-folder-plus"></i> إضافة مجلد كامل مع محتوياته</button>
+              </div>
+            </div>
+
+            <div class="data-table-container">
+              <table class="data-table" id="tableFiles">
+                <thead>
+                  <tr>
+                    <th>الملف المصدر (Source)</th>
+                    <th>المجلد الوجهة (DestDir)</th>
+                    <th>المجلد الفرعي</th>
+                    <th>الأعلام (Flags)</th>
+                    <th>إجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyFiles">
+                  <tr>
+                    <td colspan="5" class="table-empty-msg"><i class="fa-solid fa-box-open" style="font-size:24px; display:block; margin-bottom:8px;"></i>لم يتم إضافة ملفات إضافية بعد. استخدم أزرار الإضافة أعلاه.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: ICONS & SHORTCUTS -->
+        <div class="tab-panel" id="tab-icons">
+          <div class="section-card">
+            <div class="section-card-header">
+              <div>
+                <div class="section-title"><i class="fa-solid fa-desktop" style="color:var(--primary);"></i> اختصارات وأيقونات البرنامج [Icons]</div>
+                <div class="section-desc">إنشاء اختصارات في قائمة ابدأ، سطح المكتب، أو بدء التشغيل مع ويندوز.</div>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btnAddIcon"><i class="fa-solid fa-plus"></i> إضافة اختصار جديد</button>
+            </div>
+
+            <div class="data-table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>اسم ومسار الاختصار</th>
+                    <th>الملف الهدف (Target)</th>
+                    <th>المعاملات (Parameters)</th>
+                    <th>المهمة (Task)</th>
+                    <th>إجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyIcons">
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: TASKS & COMPONENTS -->
+        <div class="tab-panel" id="tab-tasks-comp">
+          <div class="section-card">
+            <div class="section-card-header">
+              <div>
+                <div class="section-title"><i class="fa-solid fa-list-check" style="color:var(--primary);"></i> المهام الإضافية للمستخدم [Tasks]</div>
+                <div class="section-desc">خيارات إضافية تظهر للمستخدم في صفحة المهام الإضافية (مثل إنشاء أيقونة سطح المكتب).</div>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btnAddTask"><i class="fa-solid fa-plus"></i> إضافة مهمة</button>
+            </div>
+
+            <div class="data-table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>معرّف المهمة (Name)</th>
+                    <th>الوصف الذي يظهر للمستخدم</th>
+                    <th>الأعلام</th>
+                    <th>إجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyTasks">
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-card-header">
+              <div>
+                <div class="section-title"><i class="fa-solid fa-cubes" style="color:var(--accent);"></i> مكونات وأنواع التثبيت [Components] & [Types]</div>
+                <div class="section-desc">السماح للمستخدم بالاختيار بين التثبيت الكامل، المدمج، أو اختيار مكونات محددة.</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btnAddComponent"><i class="fa-solid fa-plus"></i> إضافة مكون</button>
+            </div>
+
+            <div class="data-table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>اسم المكون</th>
+                    <th>الوصف</th>
+                    <th>أنواع التثبيت المرتبطة</th>
+                    <th>إجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyComponents">
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 6: REGISTRY & INI -->
+        <div class="tab-panel" id="tab-registry">
+          <div class="section-card">
+            <div class="section-card-header">
+              <div>
+                <div class="section-title"><i class="fa-solid fa-database" style="color:var(--primary);"></i> قيود سجل النظام [Registry]</div>
+                <div class="section-desc">إضافة أو تعديل مفاتيح الريجستري أثناء التثبيت وحذفها عند إزالة البرنامج.</div>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btnAddRegistry"><i class="fa-solid fa-plus"></i> إضافة مفتاح ريجستري</button>
+            </div>
+
+            <div class="data-table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>الجذر (Root)</th>
+                    <th>المسار الفرعي (Subkey)</th>
+                    <th>نوع القيمة</th>
+                    <th>اسم القيمة</th>
+                    <th>البيانات (Data)</th>
+                    <th>إجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyRegistry">
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 7: RUN & PREREQUISITES -->
+        <div class="tab-panel" id="tab-run">
+          <div class="section-card">
+            <div class="section-card-header">
+              <div>
+                <div class="section-title"><i class="fa-solid fa-play" style="color:var(--primary);"></i> تشغيل البرامج بعد التثبيت [Run]</div>
+                <div class="section-desc">تشغيل التطبيق تلقائياً بعد التثبيت، أو تثبيت برامج مساعدة ومتطلبات مسبقة (DirectX, .NET, VC++).</div>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btnAddRun"><i class="fa-solid fa-plus"></i> إضافة أمر تشغيل</button>
+            </div>
+
+            <div class="data-table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>الملف المراد تشغيله</th>
+                    <th>الوصف الذي يظهر للمستخدم</th>
+                    <th>المعاملات</th>
+                    <th>الأعلام (Flags)</th>
+                    <th>إجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyRun">
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 8: LANGUAGES -->
+        <div class="tab-panel" id="tab-languages">
+          <div class="section-card">
+            <div class="section-card-header">
+              <div>
+                <div class="section-title"><i class="fa-solid fa-language" style="color:var(--primary);"></i> لغات معالج التثبيت [Languages]</div>
+                <div class="section-desc">تحديد اللغات المتاحة للمستخدم في معالج التثبيت (العربية، الإنجليزية، الفرنسية، إلخ).</div>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btnAddLanguage"><i class="fa-solid fa-plus"></i> إضافة لغة</button>
+            </div>
+
+            <div class="data-table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>اسم اللغة</th>
+                    <th>ملف الترجمة (MessagesFile)</th>
+                    <th>إجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyLanguages">
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 9: PASCAL CODE -->
+        <div class="tab-panel" id="tab-pascal">
+          <div class="section-card">
+            <div class="section-card-header">
+              <div>
+                <div class="section-title"><i class="fa-solid fa-code" style="color:var(--primary);"></i> محرك كود باسكال المتقدم [Code]</div>
+                <div class="section-desc">برمجة منطق مخصص للتحقق من الشروط، تنزيل ملفات، أو تخصيص صفحات المعالج.</div>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <select class="form-select" id="selPascalSnippet" style="width: auto;">
+                  <option value="">-- اختر قالباً برمجياً جاهزاً للإدراج --</option>
+                </select>
+                <button class="btn btn-secondary btn-sm" id="btnInsertSnippet"><i class="fa-solid fa-plus"></i> إدراج القالب</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <textarea class="form-textarea" id="txtPascalCode" rows="18" style="font-family: var(--font-mono); font-size:13px; line-height:1.6; tab-size:2;"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 10: BUILD & TEST -->
+        <div class="tab-panel" id="tab-build">
+          <div class="section-card">
+            <div class="section-card-header">
+              <div>
+                <div class="section-title"><i class="fa-solid fa-box-open" style="color:var(--primary);"></i> تجميع وبناء ملف التثبيت النهائي (Inno Setup Compiler)</div>
+                <div class="section-desc">تحويل السكربت إلى ملف تثبيت تنفيذي (.exe) قابل للتوزيع مباشرة على أجهزة العملاء.</div>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">مجلد إخراج ملف التثبيت <span class="directive-tag">OutputDir</span></label>
+                <div class="input-with-action">
+                  <input type="text" class="form-input" id="inp_outputDir" value="F:\InnoSetupStudio\output">
+                  <button class="btn btn-secondary btn-sm btnBrowseFolder" data-target="inp_outputDir"><i class="fa-solid fa-folder-open"></i> اختيار مجلد</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">اسم ملف المثبت الناتج <span class="directive-tag">OutputBaseFilename</span></label>
+                <input type="text" class="form-input" id="inp_outputBaseFilename" value="MyProgram_Setup_v1.0">
+              </div>
+            </div>
+
+            <div style="display:flex; gap:12px; margin-top:20px; align-items:center;">
+              <button class="btn btn-primary" id="btnRunBuildNow" style="padding:12px 24px; font-size:14.5px;">
+                <i class="fa-solid fa-bolt"></i> بدء التجميع الآن (Compile & Build)
+              </button>
+              <button class="btn btn-secondary" id="btnOpenOutFolder">
+                <i class="fa-solid fa-folder-open"></i> فتح مجلد الإخراج
+              </button>
+              <button class="btn btn-success" id="btnTestRunSetup" style="display:none;">
+                <i class="fa-solid fa-circle-play"></i> تجربة وتشغيل ملف المثبت الناتج
+              </button>
+            </div>
+
+            <div style="margin-top:20px;">
+              <label class="form-label">سجل مجمع Inno Setup (ISCC Build Console Output):</label>
+              <div class="terminal-view" id="buildTerminalOutput">جاهز للتجميع. انقر على زر "بدء التجميع الآن".</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Live ISS Preview Sidebar Panel -->
+      <div class="preview-panel" id="previewPanel">
+        <div class="preview-header">
+          <h3><i class="fa-solid fa-file-code" style="color:var(--primary);"></i> معاينة سكربت .iss الفورية</h3>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-secondary btn-sm" id="btnCopyScript" title="نسخ السكربت"><i class="fa-solid fa-copy"></i> نسخ</button>
+            <button class="btn btn-secondary btn-sm" id="btnDownloadIss" title="تحميل ملف .iss"><i class="fa-solid fa-download"></i></button>
+          </div>
+        </div>
+        <div class="preview-body">
+          <pre class="code-view" id="codePreviewContent">; جاري إنشاء السكربت...</pre>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Templates Modal -->
+  <div class="modal-backdrop" id="modalTemplates">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--warning);"></i> اختر قالباً جاهزاً للبدء السريع</h3>
+        <button class="btn btn-secondary btn-icon-only btnCloseModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="template-grid">
+          <div class="template-card" data-template="desktop">
+            <div class="template-icon"><i class="fa-solid fa-desktop"></i></div>
+            <div class="template-title">برنامج سطح مكتب قياسي</div>
+            <div class="template-desc">مناسب لبرامج ويندوز القياسية، يشمل اختصارات سطح المكتب، قائمة ابدأ، وإمكانية التشغيل الفوري.</div>
+          </div>
+          <div class="template-card" data-template="game">
+            <div class="template-icon"><i class="fa-solid fa-gamepad"></i></div>
+            <div class="template-title">مثبت لعبة أو تطبيق وسائط</div>
+            <div class="template-desc">معد خصيصاً مع صور معالج مخصصة، ضغط فائق LZMA2، والتحقق من DirectX و Visual C++.</div>
+          </div>
+          <div class="template-card" data-template="multilang">
+            <div class="template-icon"><i class="fa-solid fa-language"></i></div>
+            <div class="template-title">حزمة متعددة اللغات (Suite)</div>
+            <div class="template-desc">يشمل حوار اختيار اللغة (العربية، الإنجليزية، الفرنسية) وتثبيت مكونات مخصصة.</div>
+          </div>
+          <div class="template-card" data-template="silent">
+            <div class="template-icon"><i class="fa-solid fa-terminal"></i></div>
+            <div class="template-title">أداة بدون واجهة / صامتة (Tool)</div>
+            <div class="template-desc">تثبيت بدون حوارات للمستخدم، تسجيل متغيرات البيئة ومسارات النظام.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Shortcut (Icon) -->
+  <div class="modal-backdrop" id="modalAddIcon">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-desktop" style="color:var(--primary);"></i> إضافة اختصار جديد [Icons]</h3>
+        <button class="btn btn-secondary btn-icon-only btnCloseModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">اسم ومسار الاختصار <span class="directive-tag">Name</span></label>
+            <input type="text" class="form-input" id="inpModalIconName" value="{autodesktop}\{#MyAppName}">
+            <div class="form-helper">أمثلة: <code>{autodesktop}\{#MyAppName}</code> أو <code>{autoprograms}\{#MyAppName}</code></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">الملف الهدف <span class="directive-tag">Filename</span></label>
+            <input type="text" class="form-input" id="inpModalIconFilename" value="{app}\{#MyAppExeName}">
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-top: 14px;">
+          <div class="form-group">
+            <label class="form-label">المعاملات الإضافية <span class="directive-tag">Parameters</span></label>
+            <input type="text" class="form-input" id="inpModalIconParams" placeholder="مثال: --autostart">
+          </div>
+          <div class="form-group">
+            <label class="form-label">مجلد العمل <span class="directive-tag">WorkingDir</span></label>
+            <input type="text" class="form-input" id="inpModalIconWorkingDir" value="{app}">
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-top: 14px;">
+          <div class="form-group">
+            <label class="form-label">ملف أيقونة مخصص (.ico) <span class="directive-tag">IconFilename</span></label>
+            <div class="input-with-action">
+              <input type="text" class="form-input" id="inpModalIconFile" placeholder="اختياري (اتركه فارغاً لاستخدام أيقونة البرنامج)">
+              <button class="btn btn-secondary btn-sm btnBrowseFile" data-target="inpModalIconFile" data-filter="أيقونات (*.ico)|*.ico"><i class="fa-solid fa-arrow-up-right-from-square"></i> استعراض</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">الربط بمهمة اختيارية <span class="directive-tag">Tasks</span></label>
+            <select class="form-select" id="selModalIconTask">
+              <option value="">-- بدون ربط (دائماً يتم إنشاؤه) --</option>
+              <option value="desktopicon">مهمة أيقونة سطح المكتب (desktopicon)</option>
+              <option value="startupicon">مهمة بدء التشغيل (startupicon)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 14px;">
+          <label class="form-label">التعليق والوصف <span class="directive-tag">Comment</span></label>
+          <input type="text" class="form-input" id="inpModalIconComment" placeholder="تشغيل التطبيق">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btnCloseModal">إلغاء</button>
+        <button class="btn btn-primary" id="btnSaveIconModal"><i class="fa-solid fa-check"></i> حفظ الاختصار</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add Task -->
+  <div class="modal-backdrop" id="modalAddTask">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-list-check" style="color:var(--primary);"></i> إضافة مهمة للمستخدم [Tasks]</h3>
+        <button class="btn btn-secondary btn-icon-only btnCloseModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">معرّف المهمة البرمجي <span class="directive-tag">Name</span></label>
+            <input type="text" class="form-input" id="inpModalTaskName" placeholder="مثال: quicklaunchicon">
+          </div>
+          <div class="form-group">
+            <label class="form-label">الوصف الذي يظهر للمستخدم <span class="directive-tag">Description</span></label>
+            <input type="text" class="form-input" id="inpModalTaskDesc" placeholder="مثال: إنشاء اختصار في شريط التشغيل السريع">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 14px;">
+          <label class="form-label">اسم المجموعة (اختياري) <span class="directive-tag">GroupDescription</span></label>
+          <input type="text" class="form-input" id="inpModalTaskGroup" placeholder="اختصارات إضافية:">
+        </div>
+
+        <div class="flags-grid" style="margin-top: 14px;">
+          <label class="form-check"><input type="checkbox" id="chkModalTaskUnchecked" checked> غير محددة افتراضياً (Unchecked)</label>
+          <label class="form-check"><input type="checkbox" id="chkModalTaskExclusive"> حصرية (Exclusive)</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btnCloseModal">إلغاء</button>
+        <button class="btn btn-primary" id="btnSaveTaskModal"><i class="fa-solid fa-check"></i> إضافة المهمة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add Component -->
+  <div class="modal-backdrop" id="modalAddComponent">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-cubes" style="color:var(--accent);"></i> إضافة مكون تثبيت [Components]</h3>
+        <button class="btn btn-secondary btn-icon-only btnCloseModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">اسم المكون <span class="directive-tag">Name</span></label>
+            <input type="text" class="form-input" id="inpModalCompName" placeholder="مثال: docs">
+          </div>
+          <div class="form-group">
+            <label class="form-label">الوصف الظاهر <span class="directive-tag">Description</span></label>
+            <input type="text" class="form-input" id="inpModalCompDesc" placeholder="مثال: ملفات التوثيق ودليل الاستخدام">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 14px;">
+          <label class="form-label">أنواع التثبيت المرتبطة <span class="directive-tag">Types</span></label>
+          <div style="display:flex; gap:16px; margin-top:6px;">
+            <label class="form-check"><input type="checkbox" id="chkModalCompFull" checked> كامل (Full)</label>
+            <label class="form-check"><input type="checkbox" id="chkModalCompCompact"> مدمج (Compact)</label>
+            <label class="form-check"><input type="checkbox" id="chkModalCompCustom" checked> مخصص (Custom)</label>
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-top: 14px;">
+          <div class="form-group">
+            <label class="form-label">مساحة قرص إضافية مطلوبة (بايت) <span class="directive-tag">ExtraDiskSpaceRequired</span></label>
+            <input type="number" class="form-input" id="inpModalCompExtraSize" value="0">
+          </div>
+          <div class="form-group" style="display:flex; align-items:center; margin-top:20px;">
+            <label class="form-check"><input type="checkbox" id="chkModalCompFixed"> إجباري لا يمكن إلغاؤه (Fixed)</label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btnCloseModal">إلغاء</button>
+        <button class="btn btn-primary" id="btnSaveCompModal"><i class="fa-solid fa-check"></i> حفظ المكون</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add Registry Key -->
+  <div class="modal-backdrop" id="modalAddRegistry">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-database" style="color:var(--primary);"></i> إضافة مفتاح لسجل النظام [Registry]</h3>
+        <button class="btn btn-secondary btn-icon-only btnCloseModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">جذر السجل <span class="directive-tag">Root</span></label>
+            <select class="form-select" id="selModalRegRoot">
+              <option value="HKCU" selected>HKCU (HKEY_CURRENT_USER - المستخدم الحالي)</option>
+              <option value="HKLM">HKLM (HKEY_LOCAL_MACHINE - على مستوى النظام)</option>
+              <option value="HKCR">HKCR (HKEY_CLASSES_ROOT - امتدادات الملفات)</option>
+              <option value="HKU">HKU (HKEY_USERS)</option>
+              <option value="HKCC">HKCC (HKEY_CURRENT_CONFIG)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">المسار الفرعي <span class="directive-tag">Subkey</span></label>
+            <input type="text" class="form-input" id="inpModalRegSubkey" value="Software\{#MyAppPublisher}\{#MyAppName}">
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-top: 14px;">
+          <div class="form-group">
+            <label class="form-label">نوع القيمة <span class="directive-tag">ValueType</span></label>
+            <select class="form-select" id="selModalRegType">
+              <option value="string" selected>string (نص عادي REG_SZ)</option>
+              <option value="dword">dword (رقم 32-bit REG_DWORD)</option>
+              <option value="binary">binary (بيانات ثنائية REG_BINARY)</option>
+              <option value="expandsz">expandsz (نص متغيرات بيئة REG_EXPAND_SZ)</option>
+              <option value="multisz">multisz (نصوص متعددة REG_MULTI_SZ)</option>
+              <option value="none">none (مفتاح فقط بدون قيمة)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">اسم القيمة <span class="directive-tag">ValueName</span></label>
+            <input type="text" class="form-input" id="inpModalRegValName" placeholder="مثال: Version أو AppPath">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 14px;">
+          <label class="form-label">بيانات القيمة <span class="directive-tag">ValueData</span></label>
+          <input type="text" class="form-input" id="inpModalRegValData" value="{app}">
+        </div>
+
+        <div class="flags-grid" style="margin-top: 14px;">
+          <label class="form-check"><input type="checkbox" id="chkModalRegUninsDel" checked> حذف القيمة/المفتاح عند إلغاء التثبيت (uninsdeletekey)</label>
+          <label class="form-check"><input type="checkbox" id="chkModalRegNoError" checked> تجاهل الأخطاء إذا تعذر الكتابة (noerror)</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btnCloseModal">إلغاء</button>
+        <button class="btn btn-primary" id="btnSaveRegModal"><i class="fa-solid fa-check"></i> حفظ المفتاح</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add Run Command -->
+  <div class="modal-backdrop" id="modalAddRun">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-play" style="color:var(--primary);"></i> إضافة أمر تشغيل بعد التثبيت [Run]</h3>
+        <button class="btn btn-secondary btn-icon-only btnCloseModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">الملف المراد تشغيله <span class="directive-tag">Filename</span></label>
+            <input type="text" class="form-input" id="inpModalRunFilename" value="{app}\{#MyAppExeName}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">الوصف الذي يظهر للمستخدم <span class="directive-tag">Description</span></label>
+            <input type="text" class="form-input" id="inpModalRunDesc" placeholder="مثال: تشغيل البرنامج الآن">
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-top: 14px;">
+          <div class="form-group">
+            <label class="form-label">المعاملات <span class="directive-tag">Parameters</span></label>
+            <input type="text" class="form-input" id="inpModalRunParams" placeholder="مثال: /install /quiet">
+          </div>
+          <div class="form-group">
+            <label class="form-label">رسالة الحالة أثناء التشغيل <span class="directive-tag">StatusMsg</span></label>
+            <input type="text" class="form-input" id="inpModalRunStatusMsg" placeholder="جاري تشغيل البرنامج...">
+          </div>
+        </div>
+
+        <div class="flags-grid" style="margin-top: 14px;">
+          <label class="form-check"><input type="checkbox" id="chkModalRunPostInstall" checked> تشغيل في نهاية التثبيت (postinstall)</label>
+          <label class="form-check"><input type="checkbox" id="chkModalRunNoWait" checked> عدم انتظار الإغلاق (nowait)</label>
+          <label class="form-check"><input type="checkbox" id="chkModalRunSkipSilent" checked> تخطي في التثبيت الصامت (skipifsilent)</label>
+          <label class="form-check"><input type="checkbox" id="chkModalRunHidden"> تشغيل في الخلفية بدون نافذة (runhidden)</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btnCloseModal">إلغاء</button>
+        <button class="btn btn-primary" id="btnSaveRunModal"><i class="fa-solid fa-check"></i> حفظ أمر التشغيل</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add Language -->
+  <div class="modal-backdrop" id="modalAddLanguage">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-language" style="color:var(--primary);"></i> إضافة لغة لمعالج التثبيت [Languages]</h3>
+        <button class="btn btn-secondary btn-icon-only btnCloseModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">اختر لغة جاهزة من Inno Setup</label>
+          <select class="form-select" id="selModalLangPreset">
+            <option value="arabic|compiler:Languages\Arabic.isl">العربية (Arabic)</option>
+            <option value="english|compiler:Default.isl">الإنجليزية (English - Default)</option>
+            <option value="french|compiler:Languages\French.isl">الفرنسية (French)</option>
+            <option value="german|compiler:Languages\German.isl">الألمانية (German)</option>
+            <option value="spanish|compiler:Languages\Spanish.isl">الإسبانية (Spanish)</option>
+            <option value="italian|compiler:Languages\Italian.isl">الإيطالية (Italian)</option>
+            <option value="russian|compiler:Languages\Russian.isl">الروسية (Russian)</option>
+            <option value="turkish|compiler:Languages\Turkish.isl">التركية (Turkish)</option>
+            <option value="chinese|compiler:Languages\Unofficial\ChineseSimplified.isl">الصينية المبسطة (Chinese)</option>
+            <option value="japanese|compiler:Languages\Unofficial\Japanese.isl">اليابانية (Japanese)</option>
+            <option value="custom|">لغة مخصصة (ملف مخصص)...</option>
+          </select>
+        </div>
+
+        <div class="form-grid" style="margin-top: 14px;">
+          <div class="form-group">
+            <label class="form-label">اسم اللغة <span class="directive-tag">Name</span></label>
+            <input type="text" class="form-input" id="inpModalLangName" value="arabic">
+          </div>
+          <div class="form-group">
+            <label class="form-label">ملف الرسائل <span class="directive-tag">MessagesFile</span></label>
+            <input type="text" class="form-input" id="inpModalLangFile" value="compiler:Languages\Arabic.isl">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btnCloseModal">إلغاء</button>
+        <button class="btn btn-primary" id="btnSaveLangModal"><i class="fa-solid fa-check"></i> إضافة اللغة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Quick Setup Wizard -->
+  <div class="modal-backdrop" id="modalQuickWizard">
+    <div class="modal-dialog" style="max-width: 720px;">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-hat-wizard" style="color:var(--warning);"></i> معالج إنشاء المثبت السريع (Step-by-Step Wizard)</h3>
+        <button class="btn btn-secondary btn-icon-only btnCloseModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="wizard-stepper">
+          <div class="step-item active" data-step="1"><span>1</span> معلومات التطبيق</div>
+          <div class="step-item" data-step="2"><span>2</span> الملفات والتشغيل</div>
+          <div class="step-item" data-step="3"><span>3</span> الاختصارات والمظهر</div>
+        </div>
+
+        <div class="wizard-step-content active" id="wizardStep1">
+          <h4 style="margin-bottom:12px; font-size:15px; color:var(--primary);">الخطوة 1: المعلومات الأساسية لتطبيقك</h4>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">اسم التطبيق:</label>
+              <input type="text" class="form-input" id="wiz_appName" value="تطبيقي الجديد">
+            </div>
+            <div class="form-group">
+              <label class="form-label">رقم الإصدار:</label>
+              <input type="text" class="form-input" id="wiz_appVersion" value="1.0.0">
+            </div>
+          </div>
+          <div class="form-grid" style="margin-top:14px;">
+            <div class="form-group">
+              <label class="form-label">اسم الناشر / المطور:</label>
+              <input type="text" class="form-input" id="wiz_appPublisher" value="المطور">
+            </div>
+            <div class="form-group">
+              <label class="form-label">موقع الويب:</label>
+              <input type="url" class="form-input" id="wiz_appURL" value="https://example.com">
+            </div>
+          </div>
+        </div>
+
+        <div class="wizard-step-content" id="wizardStep2" style="display:none;">
+          <h4 style="margin-bottom:12px; font-size:15px; color:var(--primary);">الخطوة 2: تحديد الملف التنفيذي ومجلد التثبيت</h4>
+          <div class="form-group">
+            <label class="form-label">الملف التنفيذي الرئيسي (.exe):</label>
+            <div class="input-with-action">
+              <input type="text" class="form-input" id="wiz_mainExe" placeholder="اختر ملف .exe الرئيسي">
+              <button class="btn btn-secondary btn-sm btnBrowseFile" data-target="wiz_mainExe" data-filter="ملفات تنفيذية (*.exe)|*.exe"><i class="fa-solid fa-arrow-up-right-from-square"></i> استعراض</button>
+            </div>
+          </div>
+          <div class="form-group" style="margin-top:14px;">
+            <label class="form-label">مسار مجلد التثبيت الافتراضي:</label>
+            <input type="text" class="form-input" id="wiz_defaultDir" value="{autopf}\{#MyAppName}">
+          </div>
+        </div>
+
+        <div class="wizard-step-content" id="wizardStep3" style="display:none;">
+          <h4 style="margin-bottom:12px; font-size:15px; color:var(--primary);">الخطوة 3: الاختصارات والخيارات التلقائية</h4>
+          <div class="flags-grid">
+            <label class="form-check"><input type="checkbox" id="wiz_chkDesktop" checked> إنشاء اختصار على سطح المكتب</label>
+            <label class="form-check"><input type="checkbox" id="wiz_chkPrograms" checked> إنشاء اختصار في قائمة ابدأ</label>
+            <label class="form-check"><input type="checkbox" id="wiz_chkRunAfter" checked> تشغيل البرنامج تلقائياً بعد اكتمال التثبيت</label>
+            <label class="form-check"><input type="checkbox" id="wiz_chkAdmin" checked> طلب صلاحيات مسؤول النظام (Admin Privileges)</label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btnWizPrev" style="display:none;"><i class="fa-solid fa-arrow-right"></i> السابق</button>
+        <button class="btn btn-primary" id="btnWizNext">التالي <i class="fa-solid fa-arrow-left"></i></button>
+        <button class="btn btn-success" id="btnWizFinish" style="display:none;"><i class="fa-solid fa-wand-magic-sparkles"></i> تطبيق وإنشاء السكربت</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Save Project -->
+  <div class="modal-backdrop" id="modalSaveProject">
+    <div class="modal-dialog" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-floppy-disk" style="color:var(--accent);"></i> حفظ مشروع التثبيت</h3>
+        <button class="btn btn-secondary btn-icon-only btnCloseModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">اسم المشروع:</label>
+          <input type="text" class="form-input" id="inpSaveProjectName" placeholder="مثال: MyGreatApp_v1">
+          <div class="form-helper">سيتم حفظ ملف المشروع بصيغة .inno-proj في مجلد المشاريع للعودة إليه لاحقاً.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btnCloseModal">إلغاء</button>
+        <button class="btn btn-primary" id="btnConfirmSaveProject"><i class="fa-solid fa-floppy-disk"></i> حفظ الآن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Saved Projects List -->
+  <div class="modal-backdrop" id="modalProjects">
+    <div class="modal-dialog" style="max-width: 600px;">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-folder-open" style="color:var(--primary);"></i> مشاريعي المحفوظة</h3>
+        <button class="btn btn-secondary btn-icon-only btnCloseModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div id="savedProjectsContainer" style="display:flex; flex-direction:column; gap:10px;">
+          <div style="text-align:center; padding:20px; color:var(--text-muted);">جاري تحميل المشاريع...</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btnCloseModal">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- JS Dependencies -->
+  <script src="js/state.js"></script>
+  <script src="js/generator.js"></script>
+  <script src="js/pascal_snippets.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
