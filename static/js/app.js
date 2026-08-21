@@ -7,8 +7,9 @@ document.addEventListener("DOMContentLoaded", function() {
   let compiledExePath = null;
 
   // =========================================================================
-  // 1. Tab Navigation
+  // 1. Tab Navigation & Scrolling
   // =========================================================================
+  const mainContent = document.getElementById("mainContent");
   const navItems = document.querySelectorAll(".nav-item[data-tab]");
   const tabPanels = document.querySelectorAll(".tab-panel");
 
@@ -19,8 +20,48 @@ document.addEventListener("DOMContentLoaded", function() {
       tabPanels.forEach(p => p.classList.remove("active"));
       item.classList.add("active");
       const targetPanel = document.getElementById(tabId);
-      if (targetPanel) targetPanel.classList.add("active");
+      if (targetPanel) {
+        targetPanel.classList.add("active");
+        if (mainContent) {
+          mainContent.scrollTop = 0;
+          mainContent.focus();
+        }
+      }
     });
+  });
+
+  // Global Keyboard Navigation (Arrow Keys, PageUp, PageDown, Home, End, Space)
+  document.addEventListener("keydown", (e) => {
+    const tag = e.target.tagName ? e.target.tagName.toLowerCase() : "";
+    const isEditable = e.target.isContentEditable || tag === "input" || tag === "textarea" || tag === "select";
+    if (isEditable) return;
+
+    const activeModal = document.querySelector(".modal-backdrop.active .modal-body");
+    const scrollTarget = activeModal || mainContent;
+    if (!scrollTarget) return;
+
+    const step = 90;
+    const pageStep = Math.max(250, scrollTarget.clientHeight * 0.85);
+
+    if (e.key === "ArrowDown") {
+      scrollTarget.scrollBy({ top: step, behavior: "smooth" });
+      e.preventDefault();
+    } else if (e.key === "ArrowUp") {
+      scrollTarget.scrollBy({ top: -step, behavior: "smooth" });
+      e.preventDefault();
+    } else if (e.key === "PageDown" || (e.key === " " && !e.shiftKey)) {
+      scrollTarget.scrollBy({ top: pageStep, behavior: "smooth" });
+      e.preventDefault();
+    } else if (e.key === "PageUp" || (e.key === " " && e.shiftKey)) {
+      scrollTarget.scrollBy({ top: -pageStep, behavior: "smooth" });
+      e.preventDefault();
+    } else if (e.key === "Home") {
+      scrollTarget.scrollTo({ top: 0, behavior: "smooth" });
+      e.preventDefault();
+    } else if (e.key === "End") {
+      scrollTarget.scrollTo({ top: scrollTarget.scrollHeight, behavior: "smooth" });
+      e.preventDefault();
+    }
   });
 
   // =========================================================================
